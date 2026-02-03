@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Стратегия запуска: Экосистема цифровых значков</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            line-height: 1.6;
+            color: #2c3e50;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        
+        .tabs {
+            display: flex;
+            background: #f8f9fa;
+            border-bottom: 3px solid #667eea;
+            overflow-x: auto;
+        }
+        
+        .tab {
+            flex: 1;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            background: #f8f9fa;
+            border: none;
+            font-size: 1.1em;
+            font-weight: 600;
+            color: #666;
+            transition: all 0.3s;
+            min-width: 200px;
+        }
+        
+        .tab:hover {
+            background: #e9ecef;
+        }
+        
+        .tab.active {
+            background: white;
+            color: #667eea;
+            border-bottom: 3px solid #667eea;
+            margin-bottom: -3px;
+        }
+        
+        .content {
+            padding: 40px;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .phase {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+            border-left: 5px solid #667eea;
+            transition: transform 0.3s;
+        }
+        
+        .phase:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+        
+        .phase h3 {
+            color: #667eea;
+            font-size: 1.5em;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .phase-number {
+            background: #667eea;
+            color: white;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        
+        .timeline {
+            display: inline-block;
+            background: #764ba2;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            margin-left: auto;
+        }
+        
+        .tasks {
+            list-style: none;
+            margin-top: 15px;
+        }
+        
+        .tasks li {
+            padding: 10px 0;
+            padding-left: 30px;
+            position: relative;
+        }
+        
+        .tasks li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #667eea;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+        
+        .architecture-block {
+            background: white;
+            border: 2px solid #667eea;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .architecture-block h3 {
+            color: #667eea;
+            font-size: 1.4em;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 10px;
+        }
+        
+        .tech-stack {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .tech-tag {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: 500;
+        }
+        
+        .warning {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+        }
+        
+        .success {
+            background: #d4edda;
+            border-left: 4px solid #28a745;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+        }
+        
+        .mvp-feature {
+            background: white;
+            border: 2px solid #28a745;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            transition: all 0.3s;
+        }
+        
+        .mvp-feature:hover {
+            box-shadow: 0 5px 20px rgba(40, 167, 69, 0.2);
+            transform: translateY(-2px);
+        }
+        
+        .mvp-feature h4 {
+            color: #28a745;
+            font-size: 1.2em;
+            margin-bottom: 10px;
+        }
+        
+        .priority {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 0.85em;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+        
+        .priority-high {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .priority-medium {
+            background: #ffc107;
+            color: #333;
+        }
+        
+        .priority-low {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .diagram {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: center;
+            font-family: monospace;
+            overflow-x: auto;
+        }
+        
+        .flow-item {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 25px;
+            margin: 5px;
+            border-radius: 10px;
+            font-weight: bold;
+        }
+        
+        .arrow {
+            display: inline-block;
+            color: #667eea;
+            font-size: 2em;
+            margin: 0 10px;
+        }
+        
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+            
+            .content {
+                padding: 20px;
+            }
+            
+            .tab {
+                font-size: 0.9em;
+                padding: 15px 10px;
+            }
+            
+            .flow-item {
+                display: block;
+                margin: 10px 0;
+            }
+            
+            .arrow {
+                display: block;
+                transform: rotate(90deg);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 Экосистема цифровых значков</h1>
+            <p>Комплексная стратегия выхода на мировой рынок</p>
+        </div>
+        
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('roadmap')">📋 Roadmap запуска</button>
+            <button class="tab" onclick="showTab('architecture')">🏗️ Техническая архитектура</button>
+            <button class="tab" onclick="showTab('mvp')">⚡ MVP план</button>
+        </div>
+        
+        <div class="content">
+            <!-- ROADMAP TAB -->
+            <div id="roadmap" class="tab-content active">
+                <h2 style="color: #667eea; margin-bottom: 30px; font-size: 2em;">Дорожная карта запуска</h2>
+                
+                <div class="phase">
+                    <h3>
+                        <span class="phase-number">1</span>
+                        Фаза исследования и подготовки
+                        <span class="timeline">Недели 1-2</span>
+                    </h3>
+                    <ul class="tasks">
+                        <li><strong>Изучение значков:</strong> Протестировать все возможности купленных значков (подключение, скорость обновления, качество изображения, батарея)</li>
+                        <li><strong>Анализ конкурентов:</strong> Изучить похожие продукты (Tidbyt, LaMetric, цифровые визитки)</li>
+                        <li><strong>Определение целевой аудитории:</strong> Геймеры, участники мероприятий, профессионалы, коллекционеры?</li>
+                        <li><strong>Юридическая подготовка:</strong> Регистрация компании, товарный знак, политика конфиденциальности</li>
+                        <li><strong>Создание бренда:</strong> Название, логотип, фирменный стиль</li>
+                    </ul>
+                    <div class="success">
+                        <strong>Результат:</strong> Четкое понимание продукта, аудитории и конкурентной среды
+                    </div>
+                </div>
+                
+                <div class="phase">
+                    <h3>
+                        <span class="phase-number">2</span>
+                        MVP разработка
+                        <span class="timeline">Недели 3-8</span>
+                    </h3>
+                    <ul class="tasks">
+                        <li><strong>Telegram бот (базовый):</strong> Регистрация, загрузка изображений, отправка на значок</li>
+                        <li><strong>Backend API:</strong> Управление пользователями, обработка изображений, связь со значками</li>
+                        <li><strong>Прошивка значков:</strong> Разработка или адаптация firmware для получения изображений</li>
+                        <li><strong>База данных:</strong> Хранение пользователей, изображений, истории</li>
+                        <li><strong>Тестирование:</strong> Закрытое бета-тестирование с 20-50 пользователями</li>
+                    </ul>
+                    <div class="warning">
+                        <strong>Критично:</strong> Убедитесь, что значки стабильно работают с вашим API до массового производства!
+                    </div>
+                </div>
+                
+                <div class="phase">
+                    <h3>
+                        <span class="phase-number">3</span>
+                        Запуск MVP и первые продажи
+                        <span class="timeline">Недели 9-12</span>
+                    </h3>
+                    <ul class="tasks">
+                        <li><strong>Soft launch:</strong> Запуск для ограниченной аудитории (друзья, сообщества, форумы)</li>
+                        <li><strong>Продажа значков:</strong> Начать с малой партии (100-500 штук) через сайт или Telegram</li>
+                        <li><strong>Сбор обратной связи:</strong> Активное общение с первыми пользователями</li>
+                        <li><strong>Маркетинг:</strong> Контент для соцсетей, демо-видео, кейсы использования</li>
+                        <li><strong>Community building:</strong> Telegram-канал для пользователей</li>
+                    </ul>
+                    <div class="success">
+                        <strong>KPI:</strong> 100-200 активных пользователей, 50+ продаж, NPS > 50
+                    </div>
+                </div>
+                
+                <div class="phase">
+                    <h3>
+                        <span class="phase-number">4</span>
+                        Развитие функционала
+                        <span class="timeline">Месяцы 4-6</span>
+                    </h3>
+                    <ul class="tasks">
+                        <li><strong>Мобильное приложение:</strong> iOS и Android app для полного контроля</li>
+                        <li><strong>Социальные функции:</strong> Профили, лента, подписки, лайки</li>
+                        <li><strong>Marketplace дизайнов:</strong> Пользователи могут продавать/покупать дизайны значков</li>
+                        <li><strong>Интеграции:</strong> Instagram, Twitter, Discord для автоматической синхронизации</li>
+                        <li><strong>Геймификация:</strong> Ачивки, коллекции, редкие дизайны</li>
+                        <li><strong>API для разработчиков:</strong> Позволить создавать сторонние приложения</li>
+                    </ul>
+                </div>
+                
+                <div class="phase">
+                    <h3>
+                        <span class="phase-number">5</span>
+                        Масштабирование
+                        <span class="timeline">Месяцы 7-12</span>
+                    </h3>
+                    <ul class="tasks">
+                        <li><strong>Международный запуск:</strong> Локализация на английский, испанский, китайский</li>
+                        <li><strong>B2B направление:</strong> Корпоративные значки для компаний и мероприятий</li>
+                        <li><strong>Партнерства:</strong> Сотрудничество с брендами, игровыми студиями, мероприятиями</li>
+                        <li><strong>Premium подписка:</strong> Дополнительные функции, больше места, эксклюзивный контент</li>
+                        <li><strong>Производство значков:</strong> Собственная линейка значков с улучшенными характеристиками</li>
+                        <li><strong>Инвестиции:</strong> Поиск венчурного финансирования для быстрого роста</li>
+                    </ul>
+                    <div class="success">
+                        <strong>Цель:</strong> 10,000+ активных пользователей, $50k+ месячная выручка
+                    </div>
+                </div>
+                
+                <div class="phase">
+                    <h3>
+                        <span class="phase-number">6</span>
+                        Экосистема и монетизация
+                        <span class="timeline">Год 2+</span>
+                    </h3>
+                    <ul class="tasks">
+                        <li><strong>NFT интеграция:</strong> Редкие цифровые дизайны как NFT</li>
+                        <li><strong>AR функции:</strong> Дополненная реальность при наведении камеры на значок</li>
+                        <li><strong>Умные значки v2:</strong> Значки с датчиками (пульс, температура) для фитнеса</li>
+                        <li><strong>Платформа для брендов:</strong> Брендированные значки для фанатов</li>
+                        <li><strong>Глобальная экспансия:</strong> Выход на рынки США, Европы, Азии</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- ARCHITECTURE TAB -->
+            <div id="architecture" class="tab-content">
+                <h2 style="color: #667eea; margin-bottom: 30px; font-size: 2em;">Техническая архитектура</h2>
+                
+                <div class="diagram">
+                    <div class="flow-item">Пользователь</div>
+                    <span class="arrow">↓</span>
+                    <div class="flow-item">Telegram Bot / Mobile App</div>
+                    <span class="arrow">↓</span>
+                    <div class="flow-item">Backend API</div>
+                    <span class="arrow">↓</span>
+                    <div class="flow-item">Цифровой значок</div>
+                </div>
+                
+                <div class="architecture-block">
+                    <h3>🤖 Telegram Bot</h3>
+                    <p><strong>Основной интерфейс для MVP:</strong></p>
+                    <ul class="tasks">
+                        <li>Регистрация и привязка значка к аккаунту</li>
+                        <li>Загрузка фото/картинок (до 5 MB)</li>
+                        <li>Галерея сохраненных изображений</li>
+                        <li>Предпросмотр перед отправкой на значок</li>
+                        <li>Простые фильтры и редактирование</li>
+                        <li>Управление настройками (яркость, автообновление)</li>
+                        <li>Социальные функции (просмотр чужих дизайнов, комментарии)</li>
+                    </ul>
+                    <div class="tech-stack">
+                        <span class="tech-tag">Python (aiogram 3.x)</span>
+                        <span class="tech-tag">Redis для кэша</span>
+                        <span class="tech-tag">Webhook режим</span>
+                    </div>
+                </div>
+                
+                <div class="architecture-block">
+                    <h3>📱 Mobile App (iOS & Android)</h3>
+                    <p><strong>Для продвинутых функций:</strong></p>
+                    <ul class="tasks">
+                        <li>Расширенный редактор изображений</li>
+                        <li>Камера с живым предпросмотром на значке</li>
+                        <li>Bluetooth подключение к значку напрямую</li>
+                        <li>Социальная лента и профили</li>
+                        <li>Push-уведомления</li>
+                        <li>Интеграция с галереей телефона</li>
+                    </ul>
+                    <div class="tech-stack">
+                        <span class="tech-tag">React Native / Flutter</span>
+                        <span class="tech-tag">Expo (быстрый старт)</span>
+                        <span class="tech-tag">Native Bluetooth модули</span>
+                    </div>
+                </div>
+                
+                <div class="architecture-block">
+                    <h3>⚙️ Backend API</h3>
+                    <p><strong>Ядро системы:</strong></p>
+                    <ul class="tasks">
+                        <li><strong>User Service:</strong> Аутентификация, профили, подписки</li>
+                        <li><strong>Image Service:</strong> Обработка, сжатие, конвертация изображений</li>
+                        <li><strong>Device Service:</strong> Управление значками, прошивки, связь</li>
+                        <li><strong>Social Service:</strong> Лента, лайки, комментарии, подписки</li>
+                        <li><strong>Payment Service:</strong> Оплата значков, подписка Premium</li>
+                        <li><strong>Analytics Service:</strong> Метрики, статистика использования</li>
+                    </ul>
+                    <div class="tech-stack">
+                        <span class="tech-tag">FastAPI (Python)</span>
+                        <span class="tech-tag">PostgreSQL</span>
+                        <span class="tech-tag">Redis</span>
+                        <span class="tech-tag">Celery для задач</span>
+                        <span class="tech-tag">S3 для хранения</span>
+                    </div>
+                    <div class="warning">
+                        <strong>Альтернатива:</strong> Node.js (Express) + MongoDB, если команда знает JS лучше Python
+                    </div>
+                </div>
+                
+                <div class="architecture-block">
+                    <h3>🔧 Device Firmware & Communication</h3>
+                    <p><strong>Связь со значками:</strong></p>
+                    <ul class="tasks">
+                        <li><strong>BLE (Bluetooth Low Energy):</strong> Для прямого подключения со смартфона</li>
+                        <li><strong>WiFi:</strong> Для автоматического обновления значка из облака</li>
+                        <li><strong>MQTT протокол:</strong> Легковесный протокол для IoT устройств</li>
+                        <li><strong>OTA Updates:</strong> Возможность обновлять прошивку значков удаленно</li>
+                        <li><strong>Оптимизация изображений:</strong> Конвертация в формат E-ink (1-bit, 2-bit grayscale)</li>
+                    </ul>
+                    <div class="tech-stack">
+                        <span class="tech-tag">ESP32 / nRF52</span>
+                        <span class="tech-tag">Arduino / PlatformIO</span>
+                        <span class="tech-tag">MQTT Broker</span>
+                    </div>
+                </div>
+                
+                <div class="architecture-block">
+                    <h3>☁️ Cloud Infrastructure</h3>
+                    <p><strong>Хостинг и масштабирование:</strong></p>
+                    <ul class="tasks">
+                        <li><strong>Compute:</strong> Docker контейнеры на Kubernetes или облачные функции</li>
+                        <li><strong>Database:</strong> Managed PostgreSQL + Redis</li>
+                        <li><strong>Storage:</strong> S3-совместимое хранилище для изображений</li>
+                        <li><strong>CDN:</strong> Cloudflare или AWS CloudFront для быстрой доставки</li>
+                        <li><strong>Monitoring:</strong> Prometheus + Grafana или Datadog</li>
+                    </ul>
+                    <div class="tech-stack">
+                        <span class="tech-tag">AWS / Google Cloud / DigitalOcean</span>
+                        <span class="tech-tag">Vercel для фронтенда</span>
+                        <span class="tech-tag">Supabase (альтернатива)</span>
+                    </div>
+                    <div class="success">
+                        <strong>Совет для MVP:</strong> Начните с простого - DigitalOcean Droplet + Managed PostgreSQL. Масштабируйте по мере роста!
+                    </div>
+                </div>
+                
+                <div class="architecture-block">
+                    <h3>🔐 Security & Privacy</h3>
+                    <ul class="tasks">
+                        <li>JWT токены для аутентификации</li>
+                        <li>HTTPS everywhere (Let's Encrypt)</li>
+                        <li>Шифрование персональных данных в БД</li>
+                        <li>Rate limiting для API</li>
+                        <li>Модерация контента (AI + ручная)</li>
+                        <li>GDPR compliance для европейского рынка</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- MVP TAB -->
+            <div id="mvp" class="tab-content">
+                <h2 style="color: #667eea; margin-bottom: 30px; font-size: 2em;">MVP План - Первые 8 недель</h2>
+                
+                <div class="success" style="font-size: 1.1em; padding: 20px;">
+                    <strong>🎯 Главная цель MVP:</strong> Доказать, что люди хотят использовать цифровые значки для самовыражения и готовы за это платить.
+                </div>
+                
+                <h3 style="color: #667eea; margin-top: 30px; margin-bottom: 20px;">Минимальный функционал для запуска</h3>
+                
+                <div class="mvp-feature">
+                    <h4>1. Регистрация и онбординг <span class="priority priority-high">КРИТИЧНО</span></h4>
+                    <p><strong>Что делает:</strong></p>
+                    <ul class="tasks">
+                        <li>Пользователь запускает Telegram бота</li>
+                        <li>Проходит простую регистрацию (имя, согласие с правилами)</li>
+                        <li>Получает инструкцию по подключению значка</li>
+                        <li>Привязывает значок по уникальному ID</li>
+                    </ul>
+                    <p><strong>Время разработки:</strong> 3-5 дней</p>
+                </div>
+                
+                <div class="mvp-feature">
+                    <h4>2. Загрузка и отправка изображения <span class="priority priority-high">КРИТИЧНО</span></h4>
+                    <p><strong>Что делает:</strong></p>
+                    <ul class="tasks">
+                        <li>Пользователь отправляет фото/картинку боту</li>
+                        <li>Система автоматически оптимизирует под значок</li>
+                        <li>Показывает предпросмотр</li>
+                        <li>По подтверждению отправляет на значок</li>
+                        <li>Значок обновляется в течение 5-30 секунд</li>
+                    </ul>
+                    <p><strong>Время разработки:</strong> 7-10 дней</p>
+                    <div class="warning">
+                        <strong>Технические требования:</strong>
+                        <ul style="margin-top: 10px;">
+                            <li>Поддержка JPG, PNG, GIF (первый кадр)</li>
+                            <li>Автоматическое изменение размера под разрешение значка</li>
+                            <li>Конвертация в черно-белый/grayscale для E-ink</li>
+                            <li>Сжатие до минимального размера для быстрой передачи</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="mvp-feature">
+                    <h4>3. Галерея сохраненных дизайнов <span class="priority priority-high">КРИТИЧНО</span></h4>
+                    <p><strong>Что делает:</strong></p>
+                    <ul class="tasks">
+                        <li>Все загруженные изображения сохраняются в истории</li>
+                        <li>Пользователь может быстро переключаться между ними</li>
+                        <li>Удалять ненужные</li>
+                        <li>Делиться с другими пользователями</li>
+                    </ul>
+                    <p><strong>Время разработки:</strong> 4-6 дней</p>
+                </div>
+                
+                <div class="mvp-feature">
+                    <h4>4. Базовое сообщество <span class="priority priority-medium">ВАЖНО</span></h4>
+                    <p><strong>Что делает:</strong></p>
+                    <ul class="tasks">
+                        <li>Публичная лента с дизайнами других пользователей</li>
+                        <li>Возможность лайкать чужие дизайны</li>
+                        <li>Скачивать понравившиеся на свой значок</li>
+                        <li>Простой профиль пользователя</li>
+                    </ul>
+                    <p><strong>Время разработки:</strong> 5-7 дней</p>
+                </div>
+                
+                <div class="mvp-feature">
+                    <h4>5. Настройки значка <span class="priority priority-medium">ВАЖНО</span></h4>
+                    <p><strong>Что делает:</strong></p>
+                    <ul class="tasks">
+                        <li>Яркость дисплея (если поддерживается)</li>
+                        <li>Режим обновления (по требованию / автоматически каждый X часов)</li>
+                        <li>Слайдшоу из нескольких картинок</li>
+                        <li>Отключение значка</li>
+                    </ul>
+                    <p><strong>Время разработки:</strong> 3-4 дня</p>
+                </div>
+                
+                <div class="mvp-feature">
+                    <h4>6. Продажа значков <span class="priority priority-low">ПОЗЖЕ</span></h4>
+                    <p><strong>Что делает:</strong></p>
+                    <ul class="tasks">
+                        <li>Простая форма заказа в боте</li>
+                        <li>Оплата через Telegram Payments или внешний сервис</li>
+                        <li>Отслеживание статуса заказа</li>
+                        <li>Автоматическая активация значка при получении</li>
+                    </ul>
+                    <p><strong>Время разработки:</strong> 4-6 дней</p>
+                    <div class="warning">
+                        <strong>Для MVP:</strong> Можно начать с ручной обработки заказов (пользователь пишет, вы отправляете реквизиты), автоматизировать позже.
+                    </div>
+                </div>
+                
+                <h3 style="color: #667eea; margin-top: 40px; margin-bottom: 20px;">Что НЕ нужно в MVP</h3>
+                
+                <div class="architecture-block">
+                    <ul class="tasks">
+                        <li><strong>Мобильное приложение</strong> - Telegram бот покрывает 90% задач</li>
+                        <li><strong>Продвинутый редактор</strong> - Базовая автооптимизация достаточна</li>
+                        <li><strong>NFT / Blockchain</strong> - Слишком рано, сначала докажите спрос</li>
+                        <li><strong>Множество интеграций</strong> - Добавите после получения обратной связи</li>
+                        <li><strong>AI генерация изображений</strong> - Интересно, но не критично для старта</li>
+                        <li><strong>Система достижений</strong> - Геймификация придет позже</li>
+                        <li><strong>Корпоративные функции</strong> - Сначала B2C, потом B2B</li>
+                    </ul>
+                </div>
+                
+                <h3 style="color: #667eea; margin-top: 40px; margin-bottom: 20px;">Метрики успеха MVP</h3>
+                
+                <div class="architecture-block">
+                    <h3>Через 2 месяца после запуска:</h3>
+                    <ul class="tasks">
+                        <li>✅ <strong>100+ активных пользователей</strong> (используют минимум 1 раз в неделю)</li>
+                        <li>✅ <strong>50+ проданных значков</strong></li>
+                        <li>✅ <strong>500+ загруженных изображений</strong></li>
+                        <li>✅ <strong>20+ отзывов</strong> (хотя бы 80% положительных)</li>
+                        <li>✅ <strong>30%+ retention</strong> (пользователи возвращаются через неделю)</li>
+                        <li>✅ <strong>Работающая техническая инфраструктура</strong> (uptime > 99%)</li>
+                    </ul>
+                </div>
+                
+                <h3 style="color: #667eea; margin-top: 40px; margin-bottom: 20px;">Бюджет MVP</h3>
+                
+                <div class="architecture-block">
+                    <h3>Примерные затраты на первые 3 месяца:</h3>
+                    <ul class="tasks">
+                        <li><strong>Разработка:</strong> $0-5,000 (если делаете сами) или $5,000-15,000 (если нанимаете)</li>
+                        <li><strong>Значки (партия 100-500 шт):</strong> $500-2,000</li>
+                        <li><strong>Хостинг и инфраструктура:</strong> $50-200/месяц</li>
+                        <li><strong>Домен и юридические услуги:</strong> $200-500</li>
+                        <li><strong>Маркетинг:</strong> $500-2,000 (реклама, контент, инфлюенсеры)</li>
+                        <li><strong>Непредвиденные расходы:</strong> $500-1,000</li>
+                    </ul>
+                    <p style="margin-top: 15px;"><strong>ИТОГО:</strong> $2,000-$10,000 для серьезного старта</p>
+                </div>
+                
+                <div class="success" style="margin-top: 30px; font-size: 1.1em;">
+                    <strong>💡 Совет:</strong> Начните с минимального бюджета, делайте сами что можете, используйте бесплатные инструменты. Инвестируйте больше только после того, как подтвердите спрос!
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function showTab(tabName) {
+            // Hide all tabs
+            const contents = document.querySelectorAll('.tab-content');
+            contents.forEach(content => content.classList.remove('active'));
+            
+            // Remove active class from all tab buttons
+            const tabs = document.querySelectorAll('.tab');
+            tabs.forEach(tab => tab.classList.remove('active'));
+            
+            // Show selected tab
+            document.getElementById(tabName).classList.add('active');
+            
+            // Add active class to clicked tab button
+            event.target.classList.add('active');
+        }
+    </script>
+</body>
+</html>
