@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Админка — QWUMPPP</title>
+  <link rel="stylesheet" href="../assets/shared.css" />
+  <style>
+    .admin-shell { width: min(1200px, calc(100% - 2rem)); margin: 0 auto; padding: 1.25rem 0 3rem; }
+    .login-wrap {
+      min-height: calc(100vh - 70px);
+      display: grid;
+      place-items: center;
+      padding: 2rem 1rem;
+    }
+    .login-card {
+      width: min(420px, 100%);
+      padding: 1.6rem;
+      animation: rise 0.5s ease;
+    }
+    .login-card h1 {
+      font-family: var(--font-book);
+      font-size: 1.8rem;
+      margin: 0.4rem 0 0.5rem;
+    }
+    label { display: block; font-weight: 600; margin: 0.9rem 0 0.35rem; }
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: white;
+      border-radius: 10px;
+      padding: 0.7rem 0.8rem;
+      font: inherit;
+      color: var(--ink);
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid var(--accent-glow);
+      border-color: var(--accent);
+    }
+    .error {
+      margin-top: 0.75rem;
+      color: var(--danger);
+      font-weight: 600;
+      font-size: 0.92rem;
+      display: none;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      gap: 1rem;
+    }
+    @media (max-width: 860px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+    .side {
+      padding: 0.85rem;
+      position: sticky;
+      top: 72px;
+      align-self: start;
+    }
+    .side button {
+      width: 100%;
+      text-align: left;
+      border: none;
+      background: transparent;
+      padding: 0.65rem 0.75rem;
+      border-radius: 10px;
+      font: inherit;
+      font-weight: 700;
+      color: var(--ink-soft);
+      cursor: pointer;
+      margin-bottom: 0.25rem;
+    }
+    .side button.active,
+    .side button:hover {
+      background: var(--accent-glow);
+      color: var(--accent);
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+    @media (max-width: 900px) {
+      .stats { grid-template-columns: repeat(2, 1fr); }
+    }
+    .stat {
+      padding: 1rem;
+      border-radius: 14px;
+      background: white;
+      border: 1px solid var(--line);
+    }
+    .stat .n {
+      font-size: 1.7rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+    .stat .l { color: var(--ink-soft); font-size: 0.88rem; font-weight: 600; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 0.7rem 0.55rem;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+    }
+    th { color: var(--ink-soft); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    .row-actions { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.85rem;
+    }
+    .pill {
+      display: inline-block;
+      padding: 0.18rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .pill-ok { background: rgba(15,122,95,.14); color: var(--ok); }
+    .pill-warn { background: rgba(181,71,8,.14); color: var(--warn); }
+    .pill-off { background: rgba(20,32,28,.08); color: var(--ink-soft); }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.65rem;
+    }
+    @media (max-width: 700px) {
+      .form-grid { grid-template-columns: 1fr; }
+    }
+    .hidden { display: none !important; }
+    .toast {
+      position: fixed;
+      right: 1rem;
+      bottom: 1rem;
+      background: var(--ink);
+      color: white;
+      padding: 0.75rem 1rem;
+      border-radius: 12px;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 99;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+  <nav class="site-nav">
+    <a class="brand" href="../index.html">QWUMP<span>PP</span></a>
+    <div class="nav-links">
+      <a href="../index.html">Старт</a>
+      <a href="../plans.html">Свап-планы</a>
+      <a href="../book.html">Книга</a>
+      <a class="active" href="index.html">Админка</a>
+    </div>
+  </nav>
+
+  <div id="loginView" class="login-wrap">
+    <form class="panel login-card" id="loginForm">
+      <p class="badge">Локальная админка</p>
+      <h1>Вход</h1>
+      <p class="muted">Разбираем снова то, над чем боролись: сессия, CRUD и сохранение данных без бэкенда.</p>
+      <label for="password">Пароль</label>
+      <input id="password" type="password" autocomplete="current-password" placeholder="qwumppp" required />
+      <p class="error" id="loginError">Неверный пароль</p>
+      <div class="cta-row" style="margin-top: 1rem;">
+        <button class="btn btn-primary" type="submit">Войти</button>
+        <button class="btn btn-ghost btn-sm" type="button" id="seedHint">Подсказка</button>
+      </div>
+    </form>
+  </div>
+
+  <main id="appView" class="admin-shell hidden">
+    <div class="toolbar">
+      <div>
+        <p class="badge">Admin · local</p>
+        <h1 style="font-family: var(--font-book); font-size: 1.8rem;">Панель управления</h1>
+      </div>
+      <div class="cta-row">
+        <button class="btn btn-secondary btn-sm" type="button" id="resetData">Сбросить демо-данные</button>
+        <button class="btn btn-danger btn-sm" type="button" id="logoutBtn">Выйти</button>
+      </div>
+    </div>
+
+    <div class="layout">
+      <aside class="panel side">
+        <button type="button" data-view="dashboard" class="active">Дашборд</button>
+        <button type="button" data-view="users">Пользователи</button>
+        <button type="button" data-view="devices">Значки</button>
+        <button type="button" data-view="gallery">Галерея</button>
+        <button type="button" data-view="orders">Заказы</button>
+      </aside>
+      <section class="panel" id="mainPane"></section>
+    </div>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const PASS = 'qwumppp';
+    const AUTH_KEY = 'qwumppp_admin_auth';
+    const DATA_KEY = 'qwumppp_admin_data';
+    const VIEW_KEY = 'qwumppp_admin_view';
+
+    const $ = (id) => document.getElementById(id);
+
+    function toast(msg) {
+      const el = $('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.remove('show'), 1800);
+    }
+
+    function seedData() {
+      return {
+        users: [
+          { id: 'u1', name: 'Алекс', tg: '@qwump', status: 'active', devices: 1, uploads: 12 },
+          { id: 'u2', name: 'Мария', tg: '@maria_b', status: 'active', devices: 2, uploads: 31 },
+          { id: 'u3', name: 'Игорь', tg: '@igor', status: 'blocked', devices: 0, uploads: 2 }
+        ],
+        devices: [
+          { id: 'd1', uid: 'BADGE-01A9', user: 'Алекс', online: true, battery: 78, lastSync: '2 мин назад' },
+          { id: 'd2', uid: 'BADGE-02C4', user: 'Мария', online: true, battery: 54, lastSync: '11 мин назад' },
+          { id: 'd3', uid: 'BADGE-03F1', user: 'Мария', online: false, battery: 12, lastSync: '1 дн назад' }
+        ],
+        gallery: [
+          { id: 'g1', title: 'Pixel fox', owner: 'Алекс', size: '64×64', likes: 14 },
+          { id: 'g2', title: 'Neon wave', owner: 'Мария', size: '64×64', likes: 28 },
+          { id: 'g3', title: 'Logo draft', owner: 'Мария', size: '64×64', likes: 3 }
+        ],
+        orders: [
+          { id: 'o1', customer: 'Алекс', qty: 1, status: 'shipped', total: '2490 ₽' },
+          { id: 'o2', customer: 'Новый клиент', qty: 2, status: 'new', total: '4980 ₽' },
+          { id: 'o3', customer: 'Мария', qty: 1, status: 'paid', total: '2490 ₽' }
+        ]
+      };
+    }
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(DATA_KEY);
+        if (!raw) {
+          const data = seedData();
+          localStorage.setItem(DATA_KEY, JSON.stringify(data));
+          return data;
+        }
+        return JSON.parse(raw);
+      } catch (e) {
+        const data = seedData();
+        localStorage.setItem(DATA_KEY, JSON.stringify(data));
+        return data;
+      }
+    }
+
+    function saveData(data) {
+      localStorage.setItem(DATA_KEY, JSON.stringify(data));
+    }
+
+    let data = loadData();
+    let view = localStorage.getItem(VIEW_KEY) || 'dashboard';
+
+    function isAuthed() {
+      return localStorage.getItem(AUTH_KEY) === '1';
+    }
+
+    function setAuthed(v) {
+      if (v) localStorage.setItem(AUTH_KEY, '1');
+      else localStorage.removeItem(AUTH_KEY);
+    }
+
+    function statusPill(status) {
+      if (status === 'active' || status === 'shipped' || status === 'paid') return `<span class="pill pill-ok">${status}</span>`;
+      if (status === 'new') return `<span class="pill pill-warn">${status}</span>`;
+      return `<span class="pill pill-off">${status}</span>`;
+    }
+
+    function renderDashboard() {
+      return `
+        <div class="stats">
+          <div class="stat"><div class="n">${data.users.length}</div><div class="l">Пользователи</div></div>
+          <div class="stat"><div class="n">${data.devices.filter(d => d.online).length}</div><div class="l">Онлайн значки</div></div>
+          <div class="stat"><div class="n">${data.gallery.length}</div><div class="l">Дизайны</div></div>
+          <div class="stat"><div class="n">${data.orders.filter(o => o.status === 'new').length}</div><div class="l">Новые заказы</div></div>
+        </div>
+        <h2 style="font-family: var(--font-book); margin-bottom: 0.6rem;">Сводка MVP</h2>
+        <p class="muted">Цель: 100+ активных, 50+ продаж, 500+ загрузок. Локальная панель для ежедневного разбора воронки до появления backend.</p>
+        <div class="form-grid" style="margin-top: 1rem;">
+          <div class="stat">
+            <div class="l">Последняя проблема</div>
+            <p style="margin-top:0.4rem;font-weight:700;">Пустая страница без .html / MIME</p>
+            <p class="muted">Исправлено: сайт в /site/*.html</p>
+          </div>
+          <div class="stat">
+            <div class="l">Сессия админки</div>
+            <p style="margin-top:0.4rem;font-weight:700;">localStorage ${AUTH_KEY}</p>
+            <p class="muted">Держится после reload · пароль qwumppp</p>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderUsers() {
+      return `
+        <div class="toolbar">
+          <h2 style="font-family: var(--font-book);">Пользователи</h2>
+          <button class="btn btn-primary btn-sm" type="button" id="addUser">+ Пользователь</button>
+        </div>
+        <table>
+          <thead><tr><th>Имя</th><th>Telegram</th><th>Статус</th><th>Устройства</th><th>Загрузки</th><th></th></tr></thead>
+          <tbody>
+            ${data.users.map(u => `
+              <tr>
+                <td>${u.name}</td>
+                <td class="mono">${u.tg}</td>
+                <td>${statusPill(u.status)}</td>
+                <td>${u.devices}</td>
+                <td>${u.uploads}</td>
+                <td class="row-actions">
+                  <button class="btn btn-secondary btn-sm" data-toggle-user="${u.id}">${u.status === 'active' ? 'Блок' : 'Разблок'}</button>
+                  <button class="btn btn-ghost btn-sm" data-del-user="${u.id}">Удалить</button>
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function renderDevices() {
+      return `
+        <div class="toolbar">
+          <h2 style="font-family: var(--font-book);">Значки</h2>
+          <button class="btn btn-primary btn-sm" type="button" id="addDevice">+ Значок</button>
+        </div>
+        <table>
+          <thead><tr><th>ID</th><th>Владелец</th><th>Сеть</th><th>Батарея</th><th>Синк</th><th></th></tr></thead>
+          <tbody>
+            ${data.devices.map(d => `
+              <tr>
+                <td class="mono">${d.uid}</td>
+                <td>${d.user}</td>
+                <td>${d.online ? statusPill('active').replace('active','online') : statusPill('offline')}</td>
+                <td>${d.battery}%</td>
+                <td class="muted">${d.lastSync}</td>
+                <td class="row-actions">
+                  <button class="btn btn-secondary btn-sm" data-ping="${d.id}">Ping</button>
+                  <button class="btn btn-ghost btn-sm" data-del-device="${d.id}">Удалить</button>
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function renderGallery() {
+      return `
+        <div class="toolbar">
+          <h2 style="font-family: var(--font-book);">Галерея</h2>
+          <button class="btn btn-primary btn-sm" type="button" id="addArt">+ Дизайн</button>
+        </div>
+        <table>
+          <thead><tr><th>Название</th><th>Автор</th><th>Размер</th><th>Лайки</th><th></th></tr></thead>
+          <tbody>
+            ${data.gallery.map(g => `
+              <tr>
+                <td>${g.title}</td>
+                <td>${g.owner}</td>
+                <td class="mono">${g.size}</td>
+                <td>${g.likes}</td>
+                <td class="row-actions">
+                  <button class="btn btn-secondary btn-sm" data-like="${g.id}">+1</button>
+                  <button class="btn btn-ghost btn-sm" data-del-art="${g.id}">Удалить</button>
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function renderOrders() {
+      return `
+        <div class="toolbar">
+          <h2 style="font-family: var(--font-book);">Заказы</h2>
+          <button class="btn btn-primary btn-sm" type="button" id="addOrder">+ Заказ</button>
+        </div>
+        <table>
+          <thead><tr><th>ID</th><th>Клиент</th><th>Кол-во</th><th>Сумма</th><th>Статус</th><th></th></tr></thead>
+          <tbody>
+            ${data.orders.map(o => `
+              <tr>
+                <td class="mono">${o.id}</td>
+                <td>${o.customer}</td>
+                <td>${o.qty}</td>
+                <td>${o.total}</td>
+                <td>${statusPill(o.status)}</td>
+                <td class="row-actions">
+                  <button class="btn btn-secondary btn-sm" data-advance="${o.id}">След. статус</button>
+                  <button class="btn btn-ghost btn-sm" data-del-order="${o.id}">Удалить</button>
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function renderMain() {
+      const pane = $('mainPane');
+      const map = {
+        dashboard: renderDashboard,
+        users: renderUsers,
+        devices: renderDevices,
+        gallery: renderGallery,
+        orders: renderOrders
+      };
+      pane.innerHTML = (map[view] || renderDashboard)();
+      localStorage.setItem(VIEW_KEY, view);
+      document.querySelectorAll('.side button').forEach(b => {
+        b.classList.toggle('active', b.dataset.view === view);
+      });
+      bindPaneEvents();
+    }
+
+    function uid(prefix) {
+      return prefix + Math.random().toString(36).slice(2, 7);
+    }
+
+    function bindPaneEvents() {
+      const addUser = $('addUser');
+      if (addUser) addUser.onclick = () => {
+        const name = prompt('Имя пользователя');
+        if (!name) return;
+        const tg = prompt('Telegram', '@user') || '@user';
+        data.users.push({ id: uid('u'), name, tg, status: 'active', devices: 0, uploads: 0 });
+        saveData(data); renderMain(); toast('Пользователь добавлен');
+      };
+
+      document.querySelectorAll('[data-toggle-user]').forEach(btn => {
+        btn.onclick = () => {
+          const u = data.users.find(x => x.id === btn.dataset.toggleUser);
+          if (!u) return;
+          u.status = u.status === 'active' ? 'blocked' : 'active';
+          saveData(data); renderMain(); toast('Статус обновлён');
+        };
+      });
+      document.querySelectorAll('[data-del-user]').forEach(btn => {
+        btn.onclick = () => {
+          data.users = data.users.filter(x => x.id !== btn.dataset.delUser);
+          saveData(data); renderMain(); toast('Удалено');
+        };
+      });
+
+      const addDevice = $('addDevice');
+      if (addDevice) addDevice.onclick = () => {
+        const user = prompt('Владелец', 'Алекс') || 'Алекс';
+        data.devices.push({
+          id: uid('d'),
+          uid: 'BADGE-' + Math.random().toString(16).slice(2, 6).toUpperCase(),
+          user,
+          online: true,
+          battery: 100,
+          lastSync: 'только что'
+        });
+        saveData(data); renderMain(); toast('Значок добавлен');
+      };
+      document.querySelectorAll('[data-ping]').forEach(btn => {
+        btn.onclick = () => {
+          const d = data.devices.find(x => x.id === btn.dataset.ping);
+          if (!d) return;
+          d.online = true;
+          d.lastSync = 'только что';
+          saveData(data); renderMain(); toast('Ping OK');
+        };
+      });
+      document.querySelectorAll('[data-del-device]').forEach(btn => {
+        btn.onclick = () => {
+          data.devices = data.devices.filter(x => x.id !== btn.dataset.delDevice);
+          saveData(data); renderMain(); toast('Удалено');
+        };
+      });
+
+      const addArt = $('addArt');
+      if (addArt) addArt.onclick = () => {
+        const title = prompt('Название дизайна');
+        if (!title) return;
+        data.gallery.push({ id: uid('g'), title, owner: 'Админ', size: '64×64', likes: 0 });
+        saveData(data); renderMain(); toast('Дизайн добавлен');
+      };
+      document.querySelectorAll('[data-like]').forEach(btn => {
+        btn.onclick = () => {
+          const g = data.gallery.find(x => x.id === btn.dataset.like);
+          if (!g) return;
+          g.likes += 1;
+          saveData(data); renderMain();
+        };
+      });
+      document.querySelectorAll('[data-del-art]').forEach(btn => {
+        btn.onclick = () => {
+          data.gallery = data.gallery.filter(x => x.id !== btn.dataset.delArt);
+          saveData(data); renderMain(); toast('Удалено');
+        };
+      });
+
+      const addOrder = $('addOrder');
+      if (addOrder) addOrder.onclick = () => {
+        const customer = prompt('Клиент');
+        if (!customer) return;
+        data.orders.unshift({ id: uid('o'), customer, qty: 1, status: 'new', total: '2490 ₽' });
+        saveData(data); renderMain(); toast('Заказ создан');
+      };
+      const flow = ['new', 'paid', 'shipped', 'done'];
+      document.querySelectorAll('[data-advance]').forEach(btn => {
+        btn.onclick = () => {
+          const o = data.orders.find(x => x.id === btn.dataset.advance);
+          if (!o) return;
+          const i = flow.indexOf(o.status);
+          o.status = flow[Math.min(flow.length - 1, i + 1)];
+          saveData(data); renderMain(); toast('Статус: ' + o.status);
+        };
+      });
+      document.querySelectorAll('[data-del-order]').forEach(btn => {
+        btn.onclick = () => {
+          data.orders = data.orders.filter(x => x.id !== btn.dataset.delOrder);
+          saveData(data); renderMain(); toast('Удалено');
+        };
+      });
+    }
+
+    function showApp() {
+      $('loginView').classList.add('hidden');
+      $('appView').classList.remove('hidden');
+      renderMain();
+    }
+
+    function showLogin() {
+      $('loginView').classList.remove('hidden');
+      $('appView').classList.add('hidden');
+    }
+
+    document.querySelectorAll('.side button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        view = btn.dataset.view;
+        renderMain();
+      });
+    });
+
+    $('loginForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const pass = $('password').value.trim();
+      if (pass === PASS) {
+        setAuthed(true);
+        $('loginError').style.display = 'none';
+        showApp();
+        toast('Вход выполнен');
+      } else {
+        $('loginError').style.display = 'block';
+      }
+    });
+
+    $('seedHint').onclick = () => {
+      $('password').value = PASS;
+      toast('Пароль подставлен');
+    };
+
+    $('logoutBtn').onclick = () => {
+      setAuthed(false);
+      showLogin();
+      toast('Вышли');
+    };
+
+    $('resetData').onclick = () => {
+      if (!confirm('Сбросить демо-данные админки?')) return;
+      data = seedData();
+      saveData(data);
+      renderMain();
+      toast('Демо-данные восстановлены');
+    };
+
+    if (isAuthed()) showApp();
+    else showLogin();
+  </script>
+</body>
+</html>

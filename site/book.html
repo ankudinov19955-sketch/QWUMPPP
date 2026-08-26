@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Книга запуска — QWUMPPP</title>
+  <link rel="stylesheet" href="assets/shared.css" />
+  <style>
+    .book-layout {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 1.25rem;
+      align-items: start;
+    }
+    @media (max-width: 900px) {
+      .book-layout { grid-template-columns: 1fr; }
+    }
+    .toc {
+      position: sticky;
+      top: 72px;
+      max-height: calc(100vh - 90px);
+      overflow: auto;
+      padding: 1rem;
+    }
+    .toc h2 {
+      font-family: var(--font-book);
+      font-size: 1.15rem;
+      margin-bottom: 0.75rem;
+    }
+    .toc button {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      border-left: 3px solid transparent;
+      padding: 0.55rem 0.7rem;
+      margin-bottom: 0.2rem;
+      border-radius: 0 10px 10px 0;
+      cursor: pointer;
+      font: inherit;
+      font-weight: 600;
+      color: var(--ink-soft);
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+    .toc button:hover,
+    .toc button.active {
+      background: var(--accent-glow);
+      color: var(--accent);
+      border-left-color: var(--accent);
+    }
+    .reader {
+      padding: 1.5rem 1.6rem 2rem;
+      min-height: 70vh;
+      animation: fade 0.35s ease;
+    }
+    .reader .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+    .reader h1 {
+      font-family: var(--font-book);
+      font-size: clamp(1.8rem, 3.5vw, 2.5rem);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin-bottom: 1rem;
+    }
+    .reader .prose p { margin: 0.85rem 0; color: var(--ink); font-family: var(--font-book); font-size: 1.08rem; }
+    .reader .prose ul { margin: 0.8rem 0 0.8rem 1.2rem; color: var(--ink-soft); }
+    .reader .prose li { margin: 0.35rem 0; }
+    .reader .callout {
+      margin: 1.2rem 0;
+      padding: 0.95rem 1rem;
+      border-radius: 12px;
+      border-left: 4px solid var(--accent);
+      background: var(--accent-glow);
+      font-family: var(--font-ui);
+    }
+    .reader .callout.warn {
+      border-left-color: var(--warn);
+      background: rgba(181, 71, 8, 0.1);
+    }
+    .progress-bar {
+      height: 6px;
+      background: var(--paper-2);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 0.75rem 0 1.25rem;
+    }
+    .progress-bar > span {
+      display: block;
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), #1aa07a);
+      width: 0%;
+      transition: width 0.35s ease;
+    }
+    .chapter-nav {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-top: 1.75rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+    }
+  </style>
+</head>
+<body>
+  <nav class="site-nav">
+    <a class="brand" href="index.html">QWUMP<span>PP</span></a>
+    <div class="nav-links">
+      <a href="index.html">Старт</a>
+      <a href="plans.html">Свап-планы</a>
+      <a class="active" href="book.html">Книга</a>
+      <a href="admin/index.html">Админка</a>
+    </div>
+  </nav>
+
+  <main class="shell">
+    <header class="hero" style="padding-bottom: 0.5rem;">
+      <p class="badge">Книга запуска</p>
+      <h1 style="max-width: 18ch;">Экосистема цифровых значков</h1>
+      <p>Читаемая версия стратегии: от исследования до масштаба. Прогресс сохраняется локально.</p>
+      <div class="progress-bar" aria-label="Прогресс чтения"><span id="progressFill"></span></div>
+      <p class="muted" id="progressLabel">Глава 1 из 7</p>
+    </header>
+
+    <div class="book-layout">
+      <aside class="panel toc" id="toc"></aside>
+      <article class="panel reader" id="reader"></article>
+    </div>
+  </main>
+
+  <script>
+    const CHAPTERS = [
+      {
+        id: 'intro',
+        title: 'Введение',
+        body: `
+          <p>Цель проекта — доказать, что люди хотят цифровые значки для самовыражения и готовы за это платить.</p>
+          <p>MVP строится вокруг Telegram-бота: регистрация, загрузка изображения, отправка на значок, галерея и базовое сообщество.</p>
+          <div class="callout"><strong>Сегодняшний фокус:</strong> довести книгу до удобного чтения и параллельно стабилизировать локальную админку.</div>
+        `
+      },
+      {
+        id: 'phase1',
+        title: 'Фаза 1. Исследование',
+        body: `
+          <p>Недели 1–2. Закладываем продукт до кода.</p>
+          <ul>
+            <li>Протестировать купленные значки: связь, скорость, батарея, качество картинки.</li>
+            <li>Разобрать конкурентов: Tidbyt, LaMetric, цифровые визитки.</li>
+            <li>Целевая аудитория: геймеры, мероприятия, профессионалы, коллекционеры.</li>
+            <li>Юридическая база и бренд: название, логотип, стиль.</li>
+          </ul>
+          <div class="callout">Результат фазы: ясное понимание продукта, аудитории и конкурентов.</div>
+        `
+      },
+      {
+        id: 'phase2',
+        title: 'Фаза 2. MVP разработка',
+        body: `
+          <p>Недели 3–8. Собираем работающий контур «пользователь → бот → API → значок».</p>
+          <ul>
+            <li>Telegram-бот: регистрация, загрузка, отправка на устройство.</li>
+            <li>Backend API: пользователи, картинки, устройства.</li>
+            <li>Прошивка / адаптация firmware.</li>
+            <li>База данных и закрытая бета на 20–50 человек.</li>
+          </ul>
+          <div class="callout warn"><strong>Критично:</strong> значки должны стабильно работать с API до массового производства.</div>
+        `
+      },
+      {
+        id: 'mvp-core',
+        title: 'Ядро MVP',
+        body: `
+          <p>Минимальный набор функций, без которого запуск бессмысленен:</p>
+          <ul>
+            <li><strong>Онбординг</strong> — регистрация и привязка значка по ID.</li>
+            <li><strong>Загрузка и отправка</strong> — JPG/PNG/GIF → оптимизация → предпросмотр → устройство за 5–30 сек.</li>
+            <li><strong>Галерея</strong> — история дизайнов, переключение, удаление, шаринг.</li>
+            <li><strong>Сообщество</strong> — лента, лайки, чужие дизайны на свой значок.</li>
+            <li><strong>Настройки</strong> — яркость, автообновление, слайдшоу.</li>
+          </ul>
+          <div class="callout">Продажу значков на старте можно вести вручную, автоматизацию — позже.</div>
+        `
+      },
+      {
+        id: 'architecture',
+        title: 'Архитектура',
+        body: `
+          <p>Стек из стратегии:</p>
+          <ul>
+            <li>Бот: Python + aiogram 3.x, Redis, webhook.</li>
+            <li>API: FastAPI, PostgreSQL, Redis, Celery, S3.</li>
+            <li>Устройства: BLE / Wi‑Fi, MQTT, OTA, конвертация под E‑ink.</li>
+            <li>Инфра MVP: простой VPS + managed Postgres, без раннего Kubernetes.</li>
+          </ul>
+          <div class="callout">Админка на локальном сайте — операционный слой поверх этой модели: пользователи, устройства, галерея, заказы.</div>
+        `
+      },
+      {
+        id: 'launch',
+        title: 'Запуск и рост',
+        body: `
+          <p>Недели 9–12: soft launch, малая партия 100–500 значков, сбор фидбека, контент.</p>
+          <p>Месяцы 4–6: мобильное приложение, соцфункции, маркетплейс дизайнов, интеграции.</p>
+          <p>Месяцы 7–12: локализация, B2B, партнёрства, Premium, собственное производство.</p>
+          <div class="callout">KPI через 2 месяца: 100+ активных, 50+ продаж, 500+ загрузок, retention ≥ 30%.</div>
+        `
+      },
+      {
+        id: 'admin-notes',
+        title: 'Админка: рабочие заметки',
+        body: `
+          <p>То, с чем боремся на локальном сайте:</p>
+          <ul>
+            <li>Корректная отдача HTML (расширение .html / MIME type).</li>
+            <li>Стабильный вход в админку и сессия.</li>
+            <li>CRUD пользователей / устройств / заказов без потери данных после перезагрузки.</li>
+            <li>Понятный дашборд метрик MVP.</li>
+          </ul>
+          <div class="callout">Пароль локальной админки по умолчанию: <strong>qwumppp</strong>. Данные — в localStorage браузера.</div>
+        `
+      }
+    ];
+
+    const KEY = 'qwumppp_book_chapter';
+    let current = localStorage.getItem(KEY) || 'intro';
+
+    function render() {
+      const toc = document.getElementById('toc');
+      const reader = document.getElementById('reader');
+      const idx = Math.max(0, CHAPTERS.findIndex(c => c.id === current));
+      current = CHAPTERS[idx].id;
+      localStorage.setItem(KEY, current);
+
+      toc.innerHTML = '<h2>Оглавление</h2>' + CHAPTERS.map((c, i) =>
+        `<button type="button" class="${c.id === current ? 'active' : ''}" data-id="${c.id}">${i + 1}. ${c.title}</button>`
+      ).join('');
+
+      const ch = CHAPTERS[idx];
+      reader.innerHTML = `
+        <div class="meta">
+          <span class="badge">Глава ${idx + 1}</span>
+          <span class="muted">${idx + 1} / ${CHAPTERS.length}</span>
+        </div>
+        <h1>${ch.title}</h1>
+        <div class="prose">${ch.body}</div>
+        <div class="chapter-nav">
+          <button class="btn btn-secondary btn-sm" type="button" id="prevBtn" ${idx === 0 ? 'disabled' : ''}>← Назад</button>
+          <button class="btn btn-primary btn-sm" type="button" id="nextBtn">${idx === CHAPTERS.length - 1 ? 'В админку →' : 'Далее →'}</button>
+        </div>
+      `;
+
+      const pct = ((idx + 1) / CHAPTERS.length) * 100;
+      document.getElementById('progressFill').style.width = pct + '%';
+      document.getElementById('progressLabel').textContent = `Глава ${idx + 1} из ${CHAPTERS.length} · ${Math.round(pct)}%`;
+
+      toc.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => { current = btn.dataset.id; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+      });
+      document.getElementById('prevBtn').addEventListener('click', () => {
+        if (idx > 0) { current = CHAPTERS[idx - 1].id; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+      });
+      document.getElementById('nextBtn').addEventListener('click', () => {
+        if (idx < CHAPTERS.length - 1) {
+          current = CHAPTERS[idx + 1].id; render(); window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else {
+          location.href = 'admin/index.html';
+        }
+      });
+    }
+
+    render();
+  </script>
+</body>
+</html>

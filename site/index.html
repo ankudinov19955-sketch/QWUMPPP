@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QWUMPPP — Планы, книга, админка</title>
+  <link rel="stylesheet" href="assets/shared.css" />
+</head>
+<body>
+  <nav class="site-nav">
+    <a class="brand" href="index.html">QWUMP<span>PP</span></a>
+    <div class="nav-links">
+      <a class="active" href="index.html">Старт</a>
+      <a href="plans.html">Свап-планы</a>
+      <a href="book.html">Книга</a>
+      <a href="admin/index.html">Админка</a>
+    </div>
+  </nav>
+
+  <main class="shell">
+    <section class="hero">
+      <p class="badge">Локальный рабочий стол · продолжение</p>
+      <h1>Свап-планы, книга и админка в одном месте</h1>
+      <p>
+        Открываем то, на чём остановились: стратегия запуска экосистемы цифровых значков,
+        читаемая книга по MVP и локальная админка для разбора пользователей, устройств и заказов.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="plans.html">Открыть свап-планы</a>
+        <a class="btn btn-secondary" href="book.html">Доделать книгу</a>
+        <a class="btn btn-secondary" href="admin/index.html">Разобрать админку</a>
+      </div>
+    </section>
+
+    <section class="grid-3">
+      <article class="tile">
+        <p class="badge">Планы</p>
+        <h2>Свап-планы</h2>
+        <p>Roadmap, архитектура и MVP на 8 недель. Исправлен баг локальной отдачи без расширения .html.</p>
+        <a class="btn btn-primary btn-sm" href="plans.html">Открыть</a>
+      </article>
+      <article class="tile">
+        <p class="badge">Книга</p>
+        <h2>Книга запуска</h2>
+        <p>Главы по фазам: исследование → MVP → продажи → масштаб. Навигация, прогресс, оглавление.</p>
+        <a class="btn btn-primary btn-sm" href="book.html">Читать</a>
+      </article>
+      <article class="tile">
+        <p class="badge">Админка</p>
+        <h2>Локальная админка</h2>
+        <p>Дашборд, пользователи, значки, галерея, заказы. Логин и данные в localStorage — без сервера.</p>
+        <a class="btn btn-primary btn-sm" href="admin/index.html">Войти</a>
+      </article>
+    </section>
+
+    <section class="panel" style="margin-top: 1.25rem; animation: rise 0.7s ease both 0.2s;">
+      <h2 style="font-family: var(--font-book); margin-bottom: 0.5rem;">Что чиним сегодня</h2>
+      <p class="muted">
+        Файл <span class="mono">QWUMPPP_WEB</span> без расширения отдавался как
+        <span class="mono">application/octet-stream</span> — в браузере была пустая страница.
+        Теперь сайт живёт в <span class="mono">/site/</span> с нормальными HTML-страницами.
+        Пароль админки по умолчанию: <span class="mono">qwumppp</span>
+      </p>
+    </section>
+  </main>
+</body>
+</html>
